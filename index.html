@@ -2,10 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Front office productivity</title>
-<meta name="claude:search" content="A two-part productivity tracker for a home health front office. Staff press large task buttons, time phone calls with start and stop, or enter time for authorizations, meetings, breaks and other work, to log work as minutes and points; the owner sees a dashboard with a green, red or purple weekly status, a week-by-week bar chart, task and day breakdowns, week comparison and a monthly history. Also a task logger, point tracker or scorecard.">
+<meta name="claude:search" content="A two-part productivity tracker for a home health front office. Staff press large task buttons, time phone calls with start and stop, or enter time for authorizations, meetings, breaks and other work, to log work as minutes and points; the owner sees a dashboard with a green, red or purple weekly status, a week-by-week bar chart, task and day breakdowns, week comparison, a monthly history and a list of who needs a look. Also a task logger, point tracker or scorecard.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101114);--ink:light-dark(#111216,#f3f3f5);--mute:light-dark(#5a5d66,#a5a8b1);--line:light-dark(#dcdde1,#33353c);--soft:light-dark(#f2f2f4,#1b1d22);--blue:light-dark(#1b45d8,#2f5bf0);--edge:light-dark(#0f2a8c,#16308f);--deep:light-dark(#15204f,#26357a);--deepe:light-dark(#070c24,#111a45);--gray:light-dark(#565a66,#4a4e5a);--graye:light-dark(#30333c,#2a2d35);--good:light-dark(#0b7a3b,#1c9550);--bad:light-dark(#c4281c,#d9402f);--over:light-dark(#7327b5,#8b49d6);--goodt:light-dark(#0b6d35,#5fd08d);--badt:light-dark(#b32116,#ff8d7e)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101114);--ink:light-dark(#111216,#f3f3f5);--mute:light-dark(#5a5d66,#a5a8b1);--line:light-dark(#dcdde1,#33353c);--soft:light-dark(#f2f2f4,#1b1d22);--blue:light-dark(#1b45d8,#2f5bf0);--edge:light-dark(#0f2a8c,#16308f);--deep:light-dark(#15204f,#26357a);--deepe:light-dark(#070c24,#111a45);--gray:light-dark(#565a66,#4a4e5a);--graye:light-dark(#30333c,#2a2d35);--good:light-dark(#0b7a3b,#17843f);--bad:light-dark(#c4281c,#cf3a2a);--over:light-dark(#7327b5,#8b49d6);--goodt:light-dark(#0b6d35,#5fd08d);--badt:light-dark(#b32116,#ff8d7e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -39,6 +39,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
 <header class="wrap top"><div><h1>Front office productivity</h1><p class="mute">Home Health Honolulu</p></div>
 <nav class="tabs" id="tabs" hidden aria-label="View"><button id="tabDash">Dashboard</button><button id="tabStaff">Staff pages</button><button id="out">Lock</button></nav></header>
 <div class="note" id="sample" hidden><div class="wrap"><p id="sampleText"></p><select id="person" aria-label="Staff member to preview" hidden></select><button id="clear">Clear sample data</button><button id="clearNo" hidden>Keep it</button></div></div>
+<div id="net" role="alert" hidden><p class="wrap" id="netText"></p></div>
 <p id="msg" class="wrap" role="status">Loading your page…</p>
 <style>#login{max-width:400px;padding-block:14vh}#login input,#newName{font:inherit;width:100%;min-height:48px;padding:0 14px;border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:inherit}#login button,#addForm button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}#login button{width:100%;margin-top:12px}#login h2{margin-bottom:18px}.err{color:var(--badt);min-height:24px;font-size:14px;margin-top:6px}
 #addForm{display:flex;gap:8px;margin-top:16px;max-width:460px}.lk{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.lk b{flex:1 1 160px;font-weight:500}</style>
@@ -92,16 +93,25 @@ body.solo .top{display:none}
 .pads{grid-template-columns:repeat(6,minmax(0,1fr));gap:13px 10px}.pad,.pad:first-child,.pad:nth-child(n+4){grid-column:span 3;min-height:clamp(74px,calc((100dvh - 236px)/4),130px);padding:9px 12px;border-radius:14px;box-shadow:0 6px 0 var(--edge)}.pad:nth-child(n+6){grid-column:span 2;padding:9px 10px}
 .pad:first-child{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto auto;align-content:center;align-items:center;column-gap:10px}.pad.call .l{grid-column:2;grid-row:1}.pad.call .c{grid-column:3;grid-row:1}.pad.call .ss{grid-column:4;grid-row:1;grid-template-columns:62px 62px}.pad.call:active{box-shadow:0 6px 0 var(--edge)}.pad.call.on{box-shadow:0 6px 0 var(--mute)}.pad.call.on .l #callTime{display:block}
 .pad.other{box-shadow:0 6px 0 var(--deepe)}.pad.meet{box-shadow:0 6px 0 var(--deepe)}.pad.brk{box-shadow:0 6px 0 var(--graye)}.pad svg{width:28px;height:28px}.pad .c{font-size:28px}.pad.ask .c{font-size:16px}.pad strong{font-size:16px}.pad .l span{display:none}.pad:active,.pad.hit{transform:translateY(4px)}}
+</style><style>
+#net{background:var(--bad);color:#fff;font-weight:500}#net p{padding-block:10px}
+#dayNoteBar{background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:14px}#dayNoteBar p{flex:1 1 200px;font-weight:600}#dayNoteBar small{display:block;font-size:14px;font-weight:400}#dayNoteBar button{background:var(--bg);color:var(--ink);border-color:var(--bg);font-weight:600}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:center;gap:6px 14px;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px 8px 18px;min-height:48px;box-shadow:0 8px 28px #0005}#toast button{background:none;color:inherit;border:0;font-weight:700;text-decoration:underline;text-underline-offset:4px;padding:0 10px}
+.marks{display:inline-flex;gap:4px;vertical-align:middle}.marks i{width:22px;height:22px;border-radius:5px;color:#fff;display:grid;place-items:center}.marks svg{width:13px;height:13px}
+.why{display:block;color:var(--badt);font-size:14px;font-weight:500}#lookLine{margin:8px 0 4px;font-size:18px}
+.lk .err{flex:1 1 100%;margin:0;min-height:0}.lk input{font:inherit;flex:1 1 180px;min-height:44px;padding:0 12px;border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:inherit}
+#toTeam{display:none;background:none;border-color:#fff;color:#fff;align-self:start}@media(max-width:760px){#toTeam{display:block}}
 </style><main id="staff" hidden>
 <section class="hello"><div class="wrap"><div><h2 id="who"></h2><p id="todayName"></p><p class="num"><span id="ptToday">0.00</span> <small>points today</small></p></div>
 <div><p id="wkLine"></p><div class="track"><i id="wkFill"></i><b id="tLo"></b><b id="tHi"><span></span></b></div></div></div></section>
 <section class="wrap"><div class="daybar"><h2>Press when a task is done</h2><label class="mute" for="logDay">Log to</label><select id="logDay"></select><button id="undo">Undo last</button></div>
-<div class="pads" id="pads"></div>
-<p class="mute" style="margin-top:26px"><span id="saved" role="status">All saved</span>. Keys 1 to 8 also work. Breaks are recorded but don’t earn points.</p><button id="missed" style="margin-top:12px">Add a call you didn’t time</button></section>
+<div id="dayNoteBar" role="status" hidden><p><span id="dayBarText"></span><small>Timed calls still go to the day they start.</small></p><button id="dayBack">Back to today</button></div><div class="pads" id="pads"></div>
+<p class="mute" style="margin-top:26px"><span id="saved" role="status">All saved</span>. Breaks are recorded but don’t earn points.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button id="missed">Add a call you didn’t time</button><button id="keys" aria-pressed="false">Turn on number keys</button></div></section>
 <section class="wrap cols"><div><div class="head"><h2 id="logH">Today’s log</h2><button id="more" hidden>Show all</button></div><ul id="log"></ul></div>
 <div><div class="head"><h2>This week by task</h2></div><table><thead><tr><th>Task<th>Count<th>Hours<th>Points</thead><tbody id="mine"></tbody></table>
 <div class="head" style="margin-top:32px"><h2>Your recent weeks</h2></div><table><thead><tr><th>Week<th>Tasks<th>Hours<th>Points</thead><tbody id="myWeeks"></tbody></table></div></section>
 </main>
+<div id="toast" role="status" hidden><span id="toastText"></span><button id="toastDo">Undo</button></div>
 <dialog id="dlg" aria-labelledby="mTitle"><form id="mForm" novalidate><h2 id="mTitle"></h2><p class="mute" id="mNote" style="margin-top:6px"></p><div class="quick" id="quick"></div>
 <div id="whatBox"><label for="what">Brief description</label><input id="what" maxlength="80" autocomplete="off"><p class="mute">Your manager can see this. Don’t include patient names or details.</p></div>
 <label for="mins">Minutes</label><br><input id="mins" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="mErr"><p id="mErr" role="alert"></p>
@@ -109,7 +119,7 @@ body.solo .top{display:none}
 
 <style>
 .nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px}
-.nav select{flex:0 1 250px}.nav .arr{width:44px;padding:0;font-size:20px}
+.nav select{flex:1 1 150px;max-width:260px}.nav .arr{width:44px;padding:0;font-size:20px}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr)}
 .field{color:#fff;padding:clamp(20px,3vw,40px);padding-left:max(16px,3vw,calc((100vw - 1240px)/2 + 3vw));display:flex;flex-direction:column;justify-content:space-between;gap:22px;min-height:430px}
 .field h2{font-size:clamp(28px,3.6vw,42px);display:flex;gap:12px;align-items:center}.field svg{width:1em;height:1em;flex:none}
@@ -118,11 +128,10 @@ body.solo .top{display:none}
 .facts dt{font-size:14px}.facts dd{margin:0;font:700 22px "Space Grotesk",sans-serif}
 .plot{padding:clamp(20px,3vw,40px) max(16px,3vw);background:var(--soft);display:flex;flex-direction:column;padding-right:max(16px,3vw,calc((100vw - 1240px)/2 + 3vw))}
 .bars{position:relative;flex:1;min-height:270px;display:flex;gap:6px;margin-top:18px}
-.zone{position:absolute;left:0;right:0;background:light-dark(#11121618,#ffffff1f);pointer-events:none}
+.zone{position:absolute;left:-3px;right:-3px;background:light-dark(#11121626,#ffffff2e);pointer-events:none}
 .bars button{position:relative;flex:1;border:0;background:none;padding:0;height:100%;border-radius:4px}
-.bars button i{position:absolute;left:50%;transform:translateX(-50%);width:min(100%,46px);bottom:0;border-radius:4px 4px 0 0}
+.bars button i{position:absolute;left:50%;transform:translateX(-50%);width:min(70%,46px);bottom:0;border-radius:4px 4px 0 0}
 .bars button i.live{background-image:repeating-linear-gradient(135deg,#fff5 0 4px,#0000 4px 9px)}
-.bars button u{position:absolute;left:0;right:0;border-top:3px solid var(--ink)}
 .bars button span{position:absolute;left:-6px;right:-6px;text-align:center;font:600 14px Inter;font-variant-numeric:tabular-nums}
 .xs{display:flex;gap:6px;border-top:1px solid var(--mute)}.xs span{flex:1;text-align:center;font-size:13px;line-height:1.2;color:var(--mute);padding-top:6px}.xs .on{color:var(--ink);font-weight:600}
 #read{min-height:44px;margin-top:10px}
@@ -134,17 +143,16 @@ body.solo .top{display:none}
 .step{display:flex;align-items:center;gap:8px;margin-top:20px;flex-wrap:wrap}.step span{flex:1 1 100%}.step b{min-width:22px;text-align:center}.step button{width:44px;padding:0}
 details{border-top:1px solid var(--line)}summary{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;min-height:60px;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}summary h3{font-size:19px;flex:1 1 150px}summary h3::before{content:"+";display:inline-block;width:24px}details[open] summary h3::before{content:"–"}
-.dots{display:flex;gap:4px}.dots i{width:16px;height:16px;border-radius:4px}
 .hist button,.team button{border:0;background:none;padding:0;text-align:left;text-decoration:underline;text-underline-offset:4px;font-weight:500}
 tr.sel td{background:var(--soft)}
 @media(max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)!important}.field{min-height:340px}.hide{display:none}}
-@media(max-width:500px){.row{grid-template-columns:76px minmax(0,1fr) 80px}.bars,.xs{gap:3px}.pill{padding:3px 8px 3px 5px;font-size:13px}}
+@media(max-width:500px){.row{grid-template-columns:76px minmax(0,1fr) 80px}.bars,.xs{gap:4px}.zone{left:-2px;right:-2px}.pill{padding:3px 8px 3px 5px;font-size:13px}}
 </style>
 <main id="dash" hidden>
 <div class="wrap nav"><button class="arr" id="prev" aria-label="Previous week">‹</button><select id="week" aria-label="Week"></select><button class="arr" id="next" aria-label="Next week">›</button><button id="now">This week</button></div>
-<section class="wrap team" style="padding-bottom:28px"><h2>Team, <span id="teamWk"></span></h2><table><thead><tr><th>Name<th>Status<th>Points<th class="hide">Hours<th>Productive weeks</thead><tbody id="team"></tbody></table></section>
-<section class="hero"><div class="field" id="field"><div><p id="fWho"></p><h2 id="fStat"></h2></div><div><p class="num" id="fPts"></p><p id="fGoal"></p></div><dl class="facts" id="facts"></dl></div>
-<div class="plot"><h2 id="cTitle"></h2><p class="mute">Points per week. The shaded zone is the 22 to 25 point goal: red is below it, green is in it, purple is over it. Select a bar to open that week.</p>
+<section class="wrap team" style="padding-bottom:28px"><h2 id="teamH" tabindex="-1" style="outline:0">Team, <span id="teamWk"></span></h2><p id="lookLine"></p><table><thead><tr><th>Name<th>Status<th>Points<th class="hide">Hours<th>Last 4 weeks<th class="hide">Productive weeks</thead><tbody id="team"></tbody></table></section>
+<section class="hero"><div class="field" id="field"><button id="toTeam">Back to team</button><div><p id="fWho" tabindex="-1" style="outline:0"></p><h2 id="fStat"></h2></div><div><p class="num" id="fPts"></p><p id="fGoal"></p></div><dl class="facts" id="facts"></dl></div>
+<div class="plot"><h2 id="cTitle"></h2><p class="mute">Points per week. The shaded band is each week’s goal: 22 to 25 points, and lower in weeks with days off. Red is below the band, green is in it and purple is over it. Select a bar to open that week.</p>
 <div class="bars" id="bars"></div><div class="xs" id="xs" aria-hidden="true"></div><p class="mute" id="read" role="status"></p></div></section>
 
 <section class="wrap sec cols two" style="padding-bottom:0"><div><div class="head"><h2>Points by task</h2></div><label class="mute" for="cmp">Compare with</label> <select id="cmp" style="max-width:240px"></select>
@@ -152,7 +160,7 @@ tr.sel td{background:var(--soft)}
 <div><div class="head"><h2>Points by day</h2></div><p class="mute" id="dayNote"></p><div class="rows" id="days"></div>
 <div class="step"><span id="wdLabel">Workdays expected this week</span><button id="less" aria-label="One fewer workday">−</button><b id="wd"></b><button id="plus" aria-label="One more workday">+</button></div><p class="mute" id="wdNote"></p></div></section>
 
-<section class="wrap sec hist" style="padding-bottom:64px"><div class="head"><h2>All weeks</h2><button id="copy">Copy as table</button></div><div id="months"></div></section>
+<section class="wrap sec hist" style="padding-bottom:64px"><div class="head"><h2>All weeks</h2><span style="display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:flex-end"><button id="copy">Copy this person</button><button id="copyAll">Copy whole team</button></span></div><div id="months"></div></section>
 <style>.hd{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.hd label{flex:1;display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer}.hd label span:nth-child(2){flex:1}.hd input{width:22px;height:22px;accent-color:var(--blue);flex:none}#hRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:48px;margin-top:10px}#hForm{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:end}#hForm input{font:inherit;min-height:46px;padding:0 12px;border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:inherit;display:block}#hForm label:nth-child(2){flex:0 1 280px}#hName{width:100%}#hForm button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}</style>
 <section class="wrap" style="padding-bottom:64px"><div class="head"><h2>Holidays</h2><select id="hYear" aria-label="Year"></select></div><p id="hNext"></p><p class="mute">Ticked days are off for everyone, and that week’s goal scales down by itself.</p><div id="hRows"></div>
 <form id="hForm"><label class="mute" for="hDate">Date<input type="date" id="hDate"></label><label class="mute" for="hName">Holiday name<input id="hName" maxlength="60" autocomplete="off"></label><button>Add holiday</button></form><p id="hErr" class="err" role="alert"></p></section>
@@ -178,8 +186,8 @@ const TASKS=[
 const ALL=[...TASKS,{k:'ref',n:'Processed referral',m:5,old:1}],shown=(...w)=>ALL.filter(t=>!t.old||w.some(x=>x?.by[t.k].c));
 const free=e=>e.t==='brk',brk$=n=>n.replace('/','/<wbr>');
 const face=t=>`<svg viewBox="0 0 42 42" aria-hidden="true">${t.i}</svg><span class="num c">0</span>`;
-$('pads').innerHTML=TASKS.map((t,i)=>t.timer?`<div class="pad call" id="pad-${t.k}" role="group" aria-label="${t.n}">${face(t)}<span class="l"><strong>${brk$(t.n)}</strong><span id="callTime">Key ${i+1} starts and stops</span></span><span class="ss"><button id="callGo">Start</button><button id="callStop" disabled>Stop</button></span></div>`
- :`<button class="pad ${t.ask?'ask '+t.k:''}" id="pad-${t.k}" data-k="${t.k}" aria-label="${t.n}, ${t.ask?'enter time':t.m+' minutes'}">${face(t)}<span class="l"><strong>${brk$(t.n)}</strong><span>${t.ask?'Enter time':t.m+' minutes'}, key ${i+1}</span></span></button>`).join('');
+$('pads').innerHTML=TASKS.map((t,i)=>t.timer?`<div class="pad call" id="pad-${t.k}" role="group" aria-label="${t.n}">${face(t)}<span class="l"><strong>${brk$(t.n)}</strong><span id="callTime">Press Start, then Stop</span></span><span class="ss"><button id="callGo">Start</button><button id="callStop" disabled>Stop</button></span></div>`
+ :`<button class="pad ${t.ask?'ask '+t.k:''}" id="pad-${t.k}" data-k="${t.k}" aria-label="${t.n}, ${t.ask?'enter time':t.m+' minutes'}">${face(t)}<span class="l"><strong>${brk$(t.n)}</strong><span>${t.ask?'Enter time':t.m+' minutes'}</span></span></button>`).join('');
 
 /* Dates: always Honolulu (UTC-10, no daylight saving). Weeks run Monday to Sunday. */
 const D=864e5,ymd=ms=>new Date(ms).toISOString().slice(0,10),ms=d=>Date.parse(d+'T00:00:00Z'),add=(d,n)=>ymd(ms(d)+n*D);
@@ -246,15 +254,22 @@ function sumWeek(id,w){
 const icon=s=>`<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${s==='good'?'M4 11l4 4 8-10':s==='over'?'M10 17V4M4 10l6-6 6 6':s==='bad'?'M10 3v13M4 11l6 6 6-6':'M4 10h12'}"/></svg>`;
 const pill=x=>`<span class="pill ${x.s}">${icon(x.s)}${x.label}</span>`;
 const weeksOf=id=>{const c=mon(today()),f=firstDay(id);let w=f?mon(f):c,o=[];if(w>c)w=c;for(;w<=c;w=add(w,7))o.push(w);return o};
-const nm=id=>staff[id]?.name||'Staff member',people=()=>Object.keys(staff).sort((a,b)=>nm(a).localeCompare(nm(b)));
+const nm=id=>staff[id]?.name||'Staff member',everyone=()=>Object.keys(staff).sort((a,b)=>nm(a).localeCompare(nm(b))),people=()=>everyone().filter(i=>!staff[i].gone);
+/* The week list covers the whole team, so opening someone new doesn't move you to another week. */
+const teamWeeks=()=>{const c=mon(today());let w=people().map(i=>weeksOf(i)[0]).sort()[0]||c;const o=[];for(;w<=c;w=add(w,7))o.push(w);return o};
+const mark=y=>`<i class="${y.s}" title="${span(y.w)}: ${y.label}">${icon(y.s)}</i>`;
+/* Who needs a look: behind or below goal in the week shown, or below goal in 2 or more of the 4 finished weeks before it. */
+function trend(id,w){const y=week(id,w),L=weeksOf(id).filter(k=>k<w).map(k=>week(id,k)).filter(y=>!y.live&&y.n&&!y.none).slice(-4),low=L.filter(y=>y.s==='bad').length;
+ return{y,L,low,look:!y.none&&(y.s==='bad'||low>1),score:(y.s==='bad'?10:0)+low,why:[y.s==='bad'&&y.label+' this week',low>1&&`Below goal in ${low} of the last ${L.length} weeks`].filter(Boolean).join('. ')}}
 
 
 /* Staff page */
 function drawStaff(){
  const id=pid;if(!id)return;const t=today(),w=mon(t),x=week(id,w),opts=[];
- for(let d=t;d>=w;d=add(d,-1))opts.push([d,d===t?'Today':fmt(d,{weekday:'long'})]);
- const S=$('logDay'),sig=opts.join();if(S.dataset.sig!==sig){const old=S.value,was=S.dataset.t;S.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');S.dataset.sig=sig;S.dataset.t=t;if(was===t&&old)S.value=old}
- const day=S.value||t,L=list(id,day),isT=day===t;
+ for(let d=t;d>=add(w,-7);d=add(d,-1))opts.push([d,d===t?'Today':d>=w?fmt(d,{weekday:'long'}):fmt(d,{weekday:'short',month:'short',day:'numeric'}),d<w]);
+ const S=$('logDay'),sig=opts.join();if(S.dataset.sig!==sig){const old=S.value,was=S.dataset.t;const oh=a=>a.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');S.innerHTML=oh(opts.filter(o=>!o[2]))+`<optgroup label="Last week">${oh(opts.filter(o=>o[2]))}</optgroup>`;S.dataset.sig=sig;S.dataset.t=t;if(was===t&&old)S.value=old}
+ const day=S.value||t,L=list(id,day),isT=day===t;$('dayNoteBar').hidden=isT;$('dayBarText').textContent='Logging to '+fmt(day,{weekday:'long',month:'long',day:'numeric'});
+ $('keys').hidden=owner;$('keys').textContent=keysOn?'Turn off number keys':'Turn on number keys';$('keys').setAttribute('aria-pressed',keysOn);
  $('who').textContent=nm(id);$('todayName').textContent=fmt(t,{weekday:'long',month:'long',day:'numeric'});
  $('ptToday').textContent=p2(x.dm[dow(t)]);
  $('wkLine').textContent=`${p2(x.m)} points this week, ${hr(x.m)} hours logged`;
@@ -270,15 +285,16 @@ function drawStaff(){
  $('myWeeks').innerHTML=weeksOf(id).slice(-5).reverse().map(w=>{const y=week(id,w);return`<tr><td>${span(w)}<td>${y.c}<td>${hr(y.m)}<td>${p2(y.m)}`}).join('');
  $('saved').textContent=denied?'Not saving. This link no longer works, so ask your manager for a new one':ops.length?(tries?'Can’t reach the server. Your presses are kept here and will save when it’s back':'Saving'):lost?`${lost} ${lost===1?'entry was':'entries were'} too old or not valid and could not be saved. Tell your manager`:'All saved';
 }
+let dayAt=0;
 const D$=$('dlg');let ask=null;
 let call=null; /* set when the dialog is confirming a long timed call */
 function openTime(t,v,c){ask=t;call=c||null;$('mTitle').textContent=t.q;$('whatBox').hidden=t.k!=='other';$('what').value='';
- $('mNote').textContent=c?'The timer ran a long time. Correct the minutes if you forgot to press Stop.':t.free?'Breaks are recorded but don’t earn points.':'This time earns points, 1 for every 1.6 hours.';
- $('quick').innerHTML=(t.ask||t.quick).map(m=>`<button type="button" data-m="${m}">${m} min</button>`).join('');$('mins').value=v||'';$('mErr').textContent='';mark();if(!D$.open)D$.showModal();$(t.k==='other'?'what':'mins').focus()}
-const mark=()=>document.querySelectorAll('#quick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===$('mins').value));
-$('quick').onclick=e=>{const m=e.target.dataset?.m;if(m){$('mins').value=m;$('mErr').textContent='';mark()}};
-$('mins').oninput=()=>{$('mErr').textContent='';mark()};$('mNo').onclick=()=>D$.close();
-$('mForm').onsubmit=e=>{e.preventDefault();const v=$('mins').value.trim(),m=+v,n=$('what').value.trim();if(ask.k==='other'&&!n){$('mErr').textContent='Add a brief description.';$('what').focus();return}if(!/^\d+$/.test(v)||m<1||m>480){$('mErr').textContent='Enter whole minutes from 1 to 480.';$('mins').focus();return}D$.close();if(call){setTimer(null);record(ask,m,call.d)}else press(ask.k,m,n)};
+ $('mNote').textContent=c?'The timer ran a long time. Correct the minutes if you forgot to press Stop.':(t.k==='other'?'':'Tap a time to add it, or type the minutes. ')+(t.free?'Breaks don’t earn points.':'Earns 1 point for every 1.6 hours.');
+ $('quick').innerHTML=(t.ask||t.quick).map(m=>`<button type="button" data-m="${m}">${m} min</button>`).join('');$('mins').value=v||'';$('mErr').textContent='';markQ();if(!D$.open)D$.showModal();if(t.k==='other')$('what').focus();else if(!matchMedia('(pointer:coarse)').matches)$('mins').focus()}
+const markQ=()=>document.querySelectorAll('#quick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===$('mins').value));
+$('quick').onclick=e=>{const m=e.target.dataset?.m;if(m){$('mins').value=m;$('mErr').textContent='';markQ();if(ask.k!=='other'&&!call)$('mForm').requestSubmit()}};
+$('mins').oninput=()=>{$('mErr').textContent='';markQ()};$('mNo').onclick=()=>D$.close();
+$('mForm').onsubmit=e=>{e.preventDefault();const v=$('mins').value.trim(),m=+v,n=$('what').value.trim();if(ask.k==='other'&&!n){$('mErr').textContent='Add a brief description.';$('what').focus();return}if(!/^\d+$/.test(v)||m<1||m>480){$('mErr').textContent='Enter whole minutes from 1 to 480.';$('mins').focus();return}D$.close();if(call){setTimer(null);record(ask,m,call.d)}else press(ask.k,m,n);const id=pid,day=ops.at(-1)?.d,x=ops.at(-1)?.e;if(x)toast(`Added ${nameOf(x)}, ${x.m} min`,()=>queue({id,d:day,e:x,del:1}))};
 $('what').oninput=()=>{$('mErr').textContent=''};$('missed').onclick=()=>openTime(TASKS[0]);
 window.claude?.hot?.snapshot?.(()=>D$.open?{k:ask.k,v:$('mins').value,p:pid}:{});
 window.claude?.hot?.ready?.(d=>{const t=TASKS.find(t=>t.ask&&t.k===d?.k);if(t){if(owner)pid=d.p;openTime(t,d.v)}});
@@ -290,7 +306,7 @@ const TITLE=document.title;
 function drawTimer(){
  const at=view==='staff'?getTimer():0,s=Math.max(0,Math.floor((Date.now()-at)/1000)),h=Math.floor(s/3600),z=n=>String(n).padStart(2,'0'),t=(h?h+':'+z(Math.floor(s/60)%60):Math.floor(s/60))+':'+z(s%60);
  $('pad-call').classList.toggle('on',!!at);$('callGo').disabled=!!at;$('callStop').disabled=!at;
- $('callTime').textContent=at?t:'Key 1 starts and stops';document.title=at?'On a call '+t:TITLE;
+ $('callTime').textContent=at?t:'Press Start, then Stop';document.title=at?'On a call '+t:TITLE;
 }
 setInterval(()=>{if(view==='staff')drawTimer()},1000);
 function startCall(){if(pid&&!getTimer()){setTimer(Date.now());$('callStop').focus()}}
@@ -307,16 +323,28 @@ function press(k,mins,note){
  const now=today(),stale=$('logDay').dataset.t!==now&&d===$('logDay').dataset.t; /* page left open past midnight */
  record(t,mins||t.m,stale?now:d,note);
 }
-function record(t,m,d,note){
+function record(t,m,d,note){dayAt=Date.now();
  const b=$('pad-'+t.k),f=document.createElement('em');f.textContent=t.free?m+' min':'+'+(m/PT).toFixed(2);b.append(f);setTimeout(()=>f.remove(),800);
  b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),110);
  queue({id:pid,d,e:{i:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:t.k,m,at:Date.now(),...(note&&{n:note})}});
 }
 $('pads').onclick=e=>{const b=e.target.closest('.pad');if(b?.dataset.k)press(b.dataset.k)};
-addEventListener('keydown',e=>{if(view!=='staff'||D$.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const t=TASKS[e.key-1];if(t){e.preventDefault();press(t.k)}});
-$('undo').onclick=()=>{const d=$('logDay').value,e=list(pid,d).at(-1);if(e)queue({id:pid,d,e,del:1})};
-$('log').onclick=e=>{const i=e.target.dataset?.i,d=$('logDay').value,x=i&&list(pid,d).find(x=>x.i===i);if(x)queue({id:pid,d,e:x,del:1})};
-$('logDay').onchange=()=>{showAll=false;render()};$('more').onclick=()=>{showAll=!showAll;render()};
+/* Number keys are off until someone turns them on, and never work on your preview of a staff page.
+   A key counts only if nothing else is typed around it, so a phone number typed here logs nothing. */
+let keysOn=false;try{keysOn=localStorage.getItem('fop-keys')==='1'}catch{}
+let keyT,lastKey=0;
+$('keys').onclick=()=>{keysOn=!keysOn;try{localStorage.setItem('fop-keys',keysOn?'1':'0')}catch{}render();toast(keysOn?'Number keys are on. 1 to 8 match the buttons in order.':'Number keys are off.')};
+addEventListener('keydown',e=>{if(view!=='staff'||owner||!keysOn||D$.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.key.length!==1)return;
+ const now=Date.now(),burst=now-lastKey<700;lastKey=now;clearTimeout(keyT);const t=TASKS[e.key-1];if(t&&!burst){e.preventDefault();keyT=setTimeout(()=>{if(view==='staff'&&!D$.open)press(t.k)},450)}});
+let toastT;function toast(m,undo){$('toastText').textContent=m;$('toastDo').hidden=!undo;$('toastDo').onclick=()=>{$('toast').hidden=true;undo?.()};$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,undo?9000:4500)}
+const nameOf=e=>ALL.find(t=>t.k===e.t)?.n||'Task';
+const remove=(id,d,e)=>{if(!e)return;dayAt=Date.now();queue({id,d,e,del:1});toast(`Removed ${nameOf(e)}, ${e.m} min`,()=>queue({id,d,e}))};
+$('undo').onclick=()=>remove(pid,$('logDay').value,list(pid,$('logDay').value).at(-1));
+$('log').onclick=e=>{const i=e.target.dataset?.i,d=$('logDay').value;if(i)remove(pid,d,list(pid,d).find(x=>x.i===i))};
+/* Logging to an earlier day ends by itself after 5 quiet minutes, so later presses don't land on the wrong day. */
+const backToday=()=>{$('logDay').value=today();showAll=false;render()};
+$('dayBack').onclick=backToday;setInterval(()=>{if(view==='staff'&&!D$.open&&$('logDay').value&&$('logDay').value!==today()&&Date.now()-dayAt>3e5){backToday();toast('Back to logging today')}},5000);
+$('logDay').onchange=()=>{dayAt=Date.now();showAll=false;render()};$('more').onclick=()=>{showAll=!showAll;render()};
 
 /* Dashboard */
 let xs={};
@@ -327,30 +355,32 @@ function drawDash(){
  if(!ids.length){$('dash').hidden=true;$('msg').hidden=false;$('msg').textContent='No team members yet. Add them under Staff pages.';return}
  $('dash').hidden=false;$('msg').hidden=true;
  if(!ids.includes(sel))sel=ids.find(firstDay)||ids[0];
- const W=weeksOf(sel),cur=mon(today());if(!W.includes(wk))wk=cur;
- xs=Object.fromEntries(W.map(w=>[w,week(sel,w)]));const x=xs[wk],i=W.indexOf(wk);
- const groups={};[...W].reverse().forEach(w=>(groups[fmt(w,{month:'long',year:'numeric'})]??=[]).push(w));
- const optsFor=skip=>Object.entries(groups).map(([m,a])=>[m,a.filter(w=>w!==skip)]).filter(a=>a[1].length).map(([m,a])=>`<optgroup label="${m}">${a.map(w=>`<option value="${w}">${span(w)}${w===cur?' (this week)':''}</option>`).join('')}</optgroup>`).join('');
+ const W=teamWeeks(),cur=mon(today());if(!W.includes(wk))wk=cur;
+ xs=Object.fromEntries(W.map(w=>[w,week(sel,w)]));const x=xs[wk],i=W.indexOf(wk),own=W.filter(w=>!xs[w].none||w===cur);
+ const groups={};[...W].reverse().forEach(w=>(groups[fmt(w,{month:'long',year:'numeric'})]??=[]).push(w));const ownG={};[...own].reverse().forEach(w=>(ownG[fmt(w,{month:'long',year:'numeric'})]??=[]).push(w));
+ const optsFor=(skip,G=groups)=>Object.entries(G).map(([m,a])=>[m,a.filter(w=>w!==skip)]).filter(a=>a[1].length).map(([m,a])=>`<optgroup label="${m}">${a.map(w=>`<option value="${w}">${span(w)}${w===cur?' (now)':''}</option>`).join('')}</optgroup>`).join('');
  opt($('week'),optsFor(),wk);$('prev').disabled=!i;$('next').disabled=i===W.length-1;$('now').disabled=wk===cur;
  /* hero */
  $('field').className='field '+x.s;$('fWho').textContent=`${nm(sel)}, ${span(wk)}`;
  $('fStat').innerHTML=icon(x.s)+x.label;$('fPts').textContent=p2(x.m);
  const gap=x.m/PT-x.need,abs=Math.abs(gap).toFixed(2);
- $('fGoal').textContent=x.none?`points. ${nm(sel)} hasn’t logged anything yet`:!x.n?'No workdays expected this week':x.live?`points so far. ${x.s==='over'?`Already past the ${g(x.lo)} to ${g(x.hi)} weekly goal`:`Pace for today is ${g(x.need)}, weekly goal is ${g(x.lo)} to ${g(x.hi)}`}`:gap<-1e-6?`points, ${abs} short of the ${g(x.lo)} to ${g(x.hi)} goal`:x.m/PT>x.hi?`points, above the ${g(x.lo)} to ${g(x.hi)} goal`:`points, inside the ${g(x.lo)} to ${g(x.hi)} goal`;
- const pv=xs[W[i-1]],df=pv&&(x.m-pv.m)/PT;
+ $('fGoal').textContent=x.none?firstDay(sel)?`points. ${nm(sel)} started logging the week of ${sd(mon(firstDay(sel)))}`:`points. ${nm(sel)} hasn’t logged anything yet`:!x.n?'No workdays expected this week':x.live?`points so far. ${x.s==='over'?`Already past the ${g(x.lo)} to ${g(x.hi)} weekly goal`:`Pace for today is ${g(x.need)}, weekly goal is ${g(x.lo)} to ${g(x.hi)}`}`:gap<-1e-6?`points, ${abs} short of the ${g(x.lo)} to ${g(x.hi)} goal`:x.m/PT>x.hi?`points, above the ${g(x.lo)} to ${g(x.hi)} goal`:`points, inside the ${g(x.lo)} to ${g(x.hi)} goal`;
+ const pv=xs[W[i-1]],df=pv&&!pv.none&&!x.none?(x.m-pv.m)/PT:null;
  $('facts').innerHTML=`<div><dt>Hours logged<dd>${hr(x.m)}</div><div><dt>Tasks<dd>${x.c}</div><div><dt>${x.live?'Left to '+g(x.lo):'Vs prior week'}<dd>${x.live?Math.max(0,x.lo-x.m/PT).toFixed(2):df==null?'None':(df>=0?'+':'−')+Math.abs(df).toFixed(2)}</div><div><dt>Breaks<dd>${x.brk} min</div>`;
  /* chart */
  const nB=innerWidth<500?7:12;let a=Math.max(0,Math.min(W.length-nB,i-nB+3));const B=W.slice(a,a+nB).map(w=>xs[w]);
  const done=W.map(w=>xs[w]).filter(y=>!y.live&&y.n&&!y.none),okN=done.filter(y=>(y.s==='good'||y.s==='over')).length;
  $('cTitle').textContent=done.length?`Productive in ${okN} of ${done.length} finished weeks`:x.none?'No weeks logged yet':'The first week is under way';
  const top=Math.max(28,...B.map(y=>y.m/PT))*1.08,pc=v=>v/top*100;
- $('bars').innerHTML=`<div class="zone" style="bottom:${pc(LO)}%;height:${pc(HI-LO)}%"></div>`+B.map(y=>`<button data-w="${y.w}" aria-label="${esc(read(y))}" aria-pressed="${y.w===wk}"><i class="${y.s}${y.live?' live':''}" style="height:${pc(y.m/PT)}%"></i>${y.n&&y.n!==5?`<u style="bottom:${pc(y.lo)}%"></u>`:''}<span style="bottom:calc(${pc(Math.max(y.m/PT,y.n!==5?y.lo:0))}% + 4px);${y.w===wk?'':'font-weight:400'}">${p1(y.m)}</span></button>`).join('');
+ $('bars').innerHTML=B.map(y=>`<button data-w="${y.w}" aria-label="${esc(read(y))}" aria-pressed="${y.w===wk}">${y.n?`<b class="zone" style="bottom:${pc(y.lo)}%;height:${pc(y.hi-y.lo)}%"></b>`:''}<i class="${y.s}${y.live?' live':''}" style="height:${pc(y.m/PT)}%"></i><span style="bottom:calc(${pc(y.n&&y.m/PT>=y.lo-2?Math.max(y.m/PT,y.hi):y.m/PT)}% + 4px);${y.w===wk?'':'font-weight:400'}">${y.none?'–':p1(y.m)}</span></button>`).join('');
  $('xs').innerHTML=B.map(y=>`<span class="${y.w===wk?'on':''}">${sd(y.w).replace(' ','<br>')}</span>`).join('');$('read').textContent=read(x);
  /* team */
  $('teamWk').textContent=span(wk);
- $('team').innerHTML=ids.map(id=>{const y=week(id,wk),f=weeksOf(id).map(w=>week(id,w)).filter(y=>!y.live&&y.n&&!y.none);return`<tr class="${id===sel?'sel':''}"><td><button data-id="${esc(id)}">${esc(nm(id))}</button><td>${pill(y)}<td>${p2(y.m)}<td class="hide">${hr(y.m)}<td>${f.length?f.filter(y=>(y.s==='good'||y.s==='over')).length+' of '+f.length:'–'}`}).join('');
+ const T=ids.map(id=>({id,...trend(id,wk)})).sort((a,b)=>b.look-a.look||b.score-a.score||nm(a.id).localeCompare(nm(b.id))),look=T.filter(t=>t.look);
+ $('lookLine').textContent=T.every(t=>t.y.none)?'Nothing logged this week yet.':look.length?`${look.length} of ${ids.length} ${look.length===1?'needs':'need'} a look`:'Everyone is on track';
+ $('team').innerHTML=T.map(({id,y,L,look,why})=>{const f=weeksOf(id).map(w=>week(id,w)).filter(y=>!y.live&&y.n&&!y.none);return`<tr class="${id===sel?'sel':''}"><td><button data-id="${esc(id)}">${esc(nm(id))}</button>${look?`<span class="why">${why}</span>`:''}<td>${pill(y)}<td>${p2(y.m)}<td class="hide">${hr(y.m)}<td>${L.length?`<span class="marks" role="img" aria-label="${L.map(y=>y.label).join(', ')}">${L.map(mark).join('')}</span>`:'–'}<td class="hide">${f.length?f.filter(y=>(y.s==='good'||y.s==='over')).length+' of '+f.length:'–'}`}).join('');
  /* tasks */
- if(!W.includes(cmp)||cmp===wk)cmp=W[i-1]||W[i+1]||null;const o=cmp&&xs[cmp];$('cmp').disabled=!o;opt($('cmp'),o?optsFor(wk):'<option>No other week yet</option>',cmp||'');
+ if(!own.includes(cmp)||cmp===wk)cmp=own.filter(w=>w<wk).at(-1)||own.find(w=>w>wk)||null;const o=cmp&&xs[cmp];$('cmp').disabled=!o;opt($('cmp'),o?optsFor(wk,ownG):'<option>No other week yet</option>',cmp||'');
  $('cmpH').textContent=o?sd(cmp)+' wk':'Other';const mx=Math.max(1,...ALL.map(t=>t.free?0:x.by[t.k].m)),ch=(p,q)=>{const d=(p-q)/PT;return(Math.abs(d)<.005?'0.00':(d>0?'+':'−')+Math.abs(d).toFixed(2))};
  $('tasks').innerHTML=shown(x,o).map(t=>{const b=x.by[t.k];if(t.free)return`<tr><td>Break <span class="mute">no points</span><td>${b.c}<td>${b.m} min<td>${o?o.by.brk.m+' min':''}<td>${o?(b.m<o.by.brk.m?'−':'+')+Math.abs(b.m-o.by.brk.m)+' min':''}`;return`<tr><td>${brk$(t.n)}${t.old?' <span class="mute">button removed</span>':''}<i class="mix" style="width:${b.m/mx*100}%"></i><td>${b.c}<td>${p2(b.m)}<td>${o?p2(o.by[t.k].m):''}<td>${o?ch(b.m,o.by[t.k].m):''}`}).join('')+`<tr style="font-weight:600"><td>Total<td>${x.c}<td>${p2(x.m)}<td>${o?p2(o.m):''}<td>${o?ch(x.m,o.m):''}`;
  $('noteBox').hidden=!x.notes.length;$('notes').innerHTML=x.notes.map(o=>`<tr><td style="overflow-wrap:anywhere">${esc(o.n)}<td style="white-space:nowrap">${fmt(o.d,{weekday:'short'})}<td style="white-space:nowrap">${+o.m} min`).join('');
@@ -359,8 +389,8 @@ function drawDash(){
  $('days').innerHTML=x.dm.map((m,j)=>j>4&&!m?'':`<div class="row" style="height:auto;background:none"><span>${fmt(add(wk,j),{weekday:'short',day:'numeric'})}</span><div><i style="width:${m/PT/dMax*100}%"></i>${j<5?`<u style="left:${4.4/dMax*100}%"></u>`:''}</div><b>${!m&&hs.includes(add(wk,j))?'Holiday':add(wk,j)>today()?'–':p2(m)+' pts'}</b></div>`).join('');
  $('wd').textContent=x.n;$('less').disabled=!x.n;$('plus').disabled=x.n>=5;const hand=plans[sel]?.weeks?.[wk]!=null,hn=hs.map(d=>`${holidays()[d].n} (${fmt(d,{weekday:'short'})})`).join(', ');$('wdNote').textContent=(hand?`You set this by hand. The automatic number is ${autoPlan(sel,wk)}${hn?', with '+hn+' off':''}. `:hn?`Set automatically with ${hn} off. `:'')+(!x.n?'Counted as off, so this week gets no color.':x.n===5?'Lower this for time off. The goal scales with it.':`Goal scaled to ${g(x.lo)} to ${g(x.hi)} points.`);drawHol();
  /* history */
- const openNow=new Set([...document.querySelectorAll('#months details[open]')].map(d=>d.dataset.m)),first=!$('months').children.length,ks=Object.keys(groups);
- $('months').innerHTML=ks.map((m,j)=>{const ys=groups[m].map(w=>xs[w]),f=ys.filter(y=>!y.live&&y.n&&!y.none),av=f.length?f.reduce((s,y)=>s+y.m,0)/f.length:0;return`<details data-m="${m}" ${(first?j<2:openNow.has(m))?'open':''}><summary><h3>${m}</h3><span class="mute">${f.length?`${p2(av)} average, ${f.filter(y=>(y.s==='good'||y.s==='over')).length} of ${f.length} productive`:'In progress'}</span><span class="dots" aria-hidden="true">${[...ys].reverse().map(y=>`<i class="${y.s}"></i>`).join('')}</span></summary><table><thead><tr><th>Week<th>Status<th>Points<th class="hide">Goal<th class="hide">Hours<th>Tasks</thead><tbody>${ys.map(y=>`<tr class="${y.w===wk?'sel':''}"><td><button data-w="${y.w}">${span(y.w)}</button><td>${pill(y)}<td>${p2(y.m)}<td class="hide">${g(y.lo)} to ${g(y.hi)}<td class="hide">${hr(y.m)}<td>${y.c}`).join('')}</tbody></table></details>`}).join('');
+ const openNow=new Set([...document.querySelectorAll('#months details[open]')].map(d=>d.dataset.m)),first=!$('months').children.length,ks=Object.keys(ownG);
+ $('months').innerHTML=ks.map((m,j)=>{const ys=ownG[m].map(w=>xs[w]),f=ys.filter(y=>!y.live&&y.n&&!y.none),av=f.length?f.reduce((s,y)=>s+y.m,0)/f.length:0;return`<details data-m="${m}" ${(first?j<2:openNow.has(m))?'open':''}><summary><h3>${m}</h3><span class="mute">${f.length?`${p2(av)} average, ${f.filter(y=>(y.s==='good'||y.s==='over')).length} of ${f.length} productive`:'In progress'}</span><span class="marks" aria-hidden="true">${[...ys].reverse().map(mark).join('')}</span></summary><table><thead><tr><th>Week<th>Status<th>Points<th class="hide">Goal<th class="hide">Hours<th>Tasks</thead><tbody>${ys.map(y=>`<tr class="${y.w===wk?'sel':''}"><td><button data-w="${y.w}">${span(y.w)}</button><td>${pill(y)}<td>${p2(y.m)}<td class="hide">${g(y.lo)} to ${g(y.hi)}<td class="hide">${hr(y.m)}<td>${y.c}`).join('')}</tbody></table></details>`}).join('');
 }
 let hy=null;
 function drawHol(){
@@ -385,11 +415,16 @@ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('now').onclick=()
 $('bars').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.w);document.querySelector(`#bars [data-w="${wk}"]`)?.focus()}};
 $('bars').onpointerover=e=>{const b=e.target.closest('button');if(b)$('read').textContent=read(xs[b.dataset.w])};$('bars').onpointerleave=()=>{$('read').textContent=read(xs[wk])};
 $('months').onclick=e=>{const w=e.target.dataset?.w;if(w){go(w);$('field').scrollIntoView({block:'center'})}};
-$('team').onclick=e=>{const i=e.target.dataset?.id;if(i){sel=i;cmp=null;render()}};
+$('team').onclick=e=>{const i=e.target.dataset?.id;if(i){sel=i;cmp=null;render();if(innerWidth<=760)requestAnimationFrame(()=>{$('field').scrollIntoView({block:'start'});$('fWho').focus({preventScroll:true})})}};
+$('toTeam').onclick=()=>{$('teamH').scrollIntoView({block:'start'});$('teamH').focus({preventScroll:true})};
 let saving=false;
 async function setDays(n){if(saving)return;saving=true;const id=sel,w=wk,old=plans[id],auto=n===autoPlan(id,w),p={weeks:{...(old?.weeks||{}),[w]:n}};if(auto)delete p.weeks[w];plans[id]=p;render();try{await api('plan',{p_token:token,p_id:id,p_week:w,p_n:auto?null:n})}catch{plans[id]=old;render();$('wdNote').textContent='That change didn’t save. Try again in a moment.'}saving=false}
 $('less').onclick=()=>setDays(plan(sel,wk)-1);$('plus').onclick=()=>setDays(plan(sel,wk)+1);
-$('copy').onclick=async()=>{const t=['Name\tWeek of\tStatus\tPoints\tGoal\tHours\t'+ALL.map(t=>t.n+(t.ask?' minutes':'')).join('\t'),...Object.values(xs).reverse().map(y=>[nm(sel),y.w,y.label,p2(y.m),g(y.lo)+' to '+g(y.hi),hr(y.m),...ALL.map(t=>t.ask?y.by[t.k].m:y.by[t.k].c)].join('\t'))].join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied, paste into Excel'}catch{$('copy').textContent='Copy was blocked'}setTimeout(()=>$('copy').textContent='Copy as table',2500)};
+/* Every task gets a count; tasks with their own length also get minutes. */
+const HEAD=['Name','Week of','Status','Points','Goal','Workdays','Hours',...ALL.flatMap(t=>t.m?[t.n]:[t.n,t.n+' minutes'])];
+const lines=id=>weeksOf(id).filter(w=>!week(id,w).none).reverse().map(w=>{const y=week(id,w);return[nm(id),y.w,y.label,p2(y.m),g(y.lo)+' to '+g(y.hi),y.n,hr(y.m),...ALL.flatMap(t=>t.m?[y.by[t.k].c]:[y.by[t.k].c,y.by[t.k].m])].join('\t')});
+const copyFor=(b,ids)=>{const was=b.textContent;b.onclick=async()=>{try{await navigator.clipboard.writeText([HEAD.join('\t'),...ids().flatMap(lines)].join('\n'));b.textContent='Copied, paste into Excel'}catch{b.textContent='Copy was blocked'}setTimeout(()=>b.textContent=was,2500)}};
+copyFor($('copy'),()=>[sel]);copyFor($('copyAll'),people);
 
 let arm=false;
 $('clearNo').onclick=()=>{arm=false;render()};
@@ -402,7 +437,8 @@ let raf;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()
  const pv=owner&&view==='staff',S=owner?people().filter(i=>Object.values(days[i]||{}).some(a=>a.some(e=>e.s||/^s\d{7}$/.test(e.i)))):[],s=S.length>0;$('sample').hidden=!pv&&!s;$('clear').hidden=!s;$('clearNo').hidden=!arm||!s;
  if(!$('clear').disabled){$('clear').textContent=arm?'Yes, delete it':'Clear sample data';$('sampleText').textContent=arm?'Delete all the sample entries? Anything staff really logged stays.':pv?'You’re on a live staff page. Anything you add or remove here changes that person’s record.':`Numbers for ${S.map(nm).join(', ')} include sample data that isn’t real work.`}
  $('person').hidden=!pv;if(pv)opt($('person'),people().map(i=>`<option value="${esc(i)}">${esc(nm(i))}</option>`).join(''),pid);$('links').hidden=!pv;
- if(pv){const h=people().map(i=>`<div class="lk"><b>${esc(nm(i))}</b><button data-copy="${esc(i)}">Copy link</button><button data-new="${esc(i)}">Make new link</button></div>`).join('');if($('linkRows').dataset.h!==h){$('linkRows').innerHTML=h;$('linkRows').dataset.h=h}}
+ if(pv){const h=people().map(i=>`<div class="lk" data-p="${esc(i)}"><b>${esc(nm(i))}</b><button data-copy="${esc(i)}">Copy link</button><button data-new="${esc(i)}">Make new link</button><button data-ren="${esc(i)}">Rename</button><button data-off="${esc(i)}">Remove</button></div>`).join('')+(everyone().some(i=>staff[i].gone)?'<h3 style="font-size:19px;margin:24px 0 4px">Removed</h3><p class="mute" style="margin-bottom:10px">Their links are off and they’re hidden from the dashboard. Their entries are kept.</p>'+everyone().filter(i=>staff[i].gone).map(i=>`<div class="lk"><b>${esc(nm(i))}</b><button data-back="${esc(i)}">Restore</button></div>`).join(''):'');if($('linkRows').dataset.h!==h){$('linkRows').innerHTML=h;$('linkRows').dataset.h=h}}
+ drawNet();
 })}
 const show=v=>{view=v;history.replaceState(null,'',v==='staff'?'#staff':'#dashboard');render()};
 $('person').onchange=e=>{pid=e.target.value;showAll=false;render()};
@@ -410,32 +446,51 @@ $('tabDash').onclick=()=>show('dash');$('tabStaff').onclick=()=>show('staff');
 addEventListener('hashchange',()=>{if(/^#s-/.test(location.hash)||KEY)return location.reload();if(owner){view=location.hash==='#staff'?'staff':'dash';render()}});
 addEventListener('resize',render);let last=today();setInterval(()=>{if(today()!==last){last=today();render()}},30000);
 const say=t=>{$('msg').hidden=false;$('msg').textContent=t};
-const fail=()=>{if(!view)say('Your data can’t be reached right now. Trying again every few seconds.')};
+let okAt=Date.now(),misses=0;
+function drawNet(){
+ const n=ops.length,wait=n?`${n} ${n===1?'change is':'changes are'} waiting on this device and will save when the connection is back.`:'';let m='';
+ if(view==='staff'&&denied)m='Not saving. This link no longer works, so ask your manager for a new one.';
+ else if(view==='staff'&&n&&tries>1)m='No connection. '+wait+' You can keep working.';
+ else if(view&&misses>1)m=owner?`Not updating. These numbers are from ${clock(okAt)}. Trying again every few seconds.`+(wait?' '+wait:''):'No connection. '+(wait||'Anything you log will wait on this device and save later.');
+ $('net').hidden=!m;if($('netText').textContent!==m)$('netText').textContent=m;
+}
+const fail=()=>{misses++;drawNet();if(!view)say('Your data can’t be reached right now. Trying again every few seconds.')};
 let rev=0,on=false;
 /* Ask the server only for what changed since the last look. */
 async function pull(){
- const o=await api('sync',{...auth(),p_since:rev});
+ const o=await api('sync',{...auth(),p_since:rev});okAt=Date.now();misses=0;drawNet();
  if(o.same)return;if(o.full)days={};
  rev=o.rev;hol=o.hol||{};staff=o.staff;plans={};
  for(const i in staff){plans[i]={weeks:o.plans[i]||{}};Object.assign(days[i]??={},o.days[i])}
- owner=o.role==='owner';if(!owner)pid=o.id;else if(!staff[pid])pid=people()[0]||null;
+ owner=o.role==='owner';if(!owner)pid=o.id;else if(!staff[pid]||staff[pid].gone)pid=people()[0]||null;
  $('tabs').hidden=!owner;$('login').hidden=true;
  if(!view){view=owner?(location.hash==='#staff'?'staff':'dash'):'staff';flush()}
  render();
 }
-function lock(){view='';owner=false;staff={};days={};plans={};rev=0;setToken('');$('months').innerHTML='';for(const i of['dash','staff','sample','tabs','links','msg'])$(i).hidden=true;D$.close();$('login').hidden=false;$('pw').focus()}
+function lock(){view='';owner=false;staff={};days={};plans={};rev=0;setToken('');$('months').innerHTML='';for(const i of['dash','staff','sample','tabs','links','msg','net','toast'])$(i).hidden=true;D$.close();$('login').hidden=false;$('pw').focus()}
 async function tick(){
  if(on)return;on=true;
  try{if(!KEY&&!token)lock();else await pull()}
- catch(e){if(e.status===401){if(KEY){view='';for(const i of['staff'])$(i).hidden=true;say('This link doesn’t work any more. Ask your manager for a new one.')}else lock()}else fail()}
+ catch(e){if(e.status===401){if(KEY){view='';for(const i of['staff','net','toast'])$(i).hidden=true;say('This link doesn’t work any more. Ask your manager for a new one.')}else lock()}else fail()}
  on=false;
 }
 $('login').onsubmit=async e=>{e.preventDefault();$('pwErr').textContent='';try{setToken((await api('login',{p_password:$('pw').value})).token);$('pw').value='';await pull()}catch(x){$('pwErr').textContent=x.status===429?'Too many wrong tries. Wait 15 minutes.':x.status===401?'That password isn’t right.':'Can’t reach the server. Try again.';$('pw').select()}};
 $('out').onclick=async()=>{try{await api('logout',{p_token:token})}catch{}lock()};
 $('linkRows').onclick=async e=>{const b=e.target,c=b.dataset.copy,n=b.dataset.new;
  if(c){const u=location.href.split('#')[0]+'#s-'+staff[c].key;try{await navigator.clipboard.writeText(u);b.textContent='Copied';setTimeout(()=>b.textContent='Copy link',2000)}catch{b.closest('.lk').querySelector('b').textContent=nm(c)+': '+u}}
- if(n){if(b.dataset.arm){try{await api('relink',{p_token:token,p_id:n});await pull();b.textContent='New link made, copy it';delete b.dataset.arm}catch{b.textContent='Didn’t work, try again'}}else{b.dataset.arm=1;b.textContent='Old link will stop. Confirm?'}}};
-$('addForm').onsubmit=async e=>{e.preventDefault();$('addErr').textContent='';try{const o=await api('staff',{p_token:token,p_name:$('newName').value});$('newName').value='';pid=o.id;await pull()}catch{$('addErr').textContent='Enter a name that isn’t already on the team.'}};
+ if(n){if(b.dataset.arm){try{await api('relink',{p_token:token,p_id:n});await pull();b.textContent='New link made, copy it';delete b.dataset.arm}catch{b.textContent='Didn’t work, try again'}}else armed(b,'Old link will stop. Confirm?')}
+ const r=b.dataset.ren,off=b.dataset.off,back=b.dataset.back;
+ if(r){const L=b.closest('.lk');L.innerHTML=`<input maxlength="80" autocomplete="off" aria-label="New name for ${esc(nm(r))}" value="${esc(nm(r))}"><button data-save="${esc(r)}">Save</button><button data-no="1">Cancel</button><p class="err" role="alert"></p>`;L.querySelector('input').select()}
+ if(b.dataset.no)redraw();
+ if(b.dataset.save){const L=b.closest('.lk'),v=L.querySelector('input').value.trim(),say=m=>L.querySelector('.err').textContent=m;if(!v)return say('Enter a name.');b.disabled=true;
+  try{await api('person',{p_token:token,p_id:b.dataset.save,p_name:v});await pull();redraw()}catch(x){b.disabled=false;if(x.status===401)return lock();say(x.status===409?'Someone on the team already has that name.':'That didn’t save. Try again.')}}
+ if(off||back){if(off&&!b.dataset.arm)return armed(b,'Remove? Link stops, entries stay');b.disabled=true;
+  try{await api('person',{p_token:token,p_id:off||back,p_gone:!!off});await pull();redraw();toast(`${nm(off||back)} ${off?'removed':'restored'}`)}catch(x){if(x.status===401)return lock();b.disabled=false;b.textContent='Didn’t work, try again'}}};
+/* A confirm step that quietly resets if you don't go through with it. */
+function armed(b,m){const was=b.textContent;b.dataset.arm=1;b.textContent=m;setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=was}},6000)}
+const redraw=()=>{$('linkRows').dataset.h='';render()};
+$('linkRows').onkeydown=e=>{if(e.target.tagName!=='INPUT')return;if(e.key==='Enter'){e.preventDefault();e.target.closest('.lk').querySelector('[data-save]').click()}if(e.key==='Escape')redraw()};
+$('addForm').onsubmit=async e=>{e.preventDefault();$('addErr').textContent='';try{const o=await api('staff',{p_token:token,p_name:$('newName').value});$('newName').value='';pid=o.id;await pull()}catch{$('addErr').textContent='Enter a name that isn’t already on the team. If you removed this person, use Restore.'}};
 if(KEY)document.body.className='solo';
 tick();let beat=0;setInterval(()=>{beat++;if(!document.hidden&&(owner||beat%5===0))tick()},5000);addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 }
